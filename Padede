@@ -1,0 +1,203 @@
+-- Ja-Yunn Hub
+
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+local mouse = player:GetMouse()
+
+-- =========================
+-- Main GUI
+-- =========================
+local screenGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+screenGui.Name = "JaYunnHub"
+screenGui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", screenGui)
+frame.Size = UDim2.new(0, 300, 0, 360)
+frame.Position = UDim2.new(0.5, -150, 0.5, -180)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.Active = true
+frame.Draggable = true
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+-- Title
+local title = Instance.new("TextLabel", frame)
+title.Text = "Ja-Yunn Hub"
+title.Font = Enum.Font.FredokaOne
+title.TextSize = 22
+title.TextColor3 = Color3.fromRGB(255, 225, 130)
+title.BackgroundTransparency = 1
+title.Size = UDim2.new(1, 0, 0, 32)
+title.Position = UDim2.new(0, 0, 0, 6)
+
+-- Close Button
+local closeButton = Instance.new("TextButton", frame)
+closeButton.Text = "X"
+closeButton.Font = Enum.Font.FredokaOne
+closeButton.TextSize = 18
+closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeButton.BackgroundColor3 = Color3.fromRGB(60, 0, 0)
+closeButton.Size = UDim2.new(0, 28, 0, 28)
+closeButton.Position = UDim2.new(1, -34, 0, 6)
+Instance.new("UICorner", closeButton)
+
+closeButton.MouseButton1Click:Connect(function()
+    frame.Visible = false
+end)
+
+-- =========================
+-- Tabs
+-- =========================
+local tabContainer = Instance.new("Frame", frame)
+tabContainer.Size = UDim2.new(1, 0, 0, 28)
+tabContainer.Position = UDim2.new(0, 0, 0, 42)
+tabContainer.BackgroundTransparency = 1
+
+local tabs = {"Welcome", "Trade Freeze", "Egg Randomizer", "Pet Leveler"}
+local activeTab = "Welcome"
+
+local contentFrame = Instance.new("Frame", frame)
+contentFrame.Size = UDim2.new(1, -10, 1, -70)
+contentFrame.Position = UDim2.new(0, 5, 0, 70)
+contentFrame.BackgroundTransparency = 1
+
+local tabButtons = {}
+
+for i, tabName in ipairs(tabs) do
+    local btn = Instance.new("TextButton", tabContainer)
+    btn.Size = UDim2.new(0, 72, 1, 0)
+    btn.Position = UDim2.new(0, (i - 1) * 76, 0, 0)
+    btn.Text = tabName
+    btn.Font = Enum.Font.FredokaOne
+    btn.TextSize = 14
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.BackgroundColor3 = Color3.fromRGB(45, 45, 50)
+    Instance.new("UICorner", btn)
+    tabButtons[tabName] = btn
+
+    btn.MouseButton1Click:Connect(function()
+        activeTab = tabName
+        updateTabs()
+    end)
+end
+
+local function clearContent()
+    for _, v in pairs(contentFrame:GetChildren()) do
+        v:Destroy()
+    end
+end
+
+-- =========================
+-- Welcome Tab
+-- =========================
+local function showWelcome()
+    clearContent()
+    local lbl = Instance.new("TextLabel", contentFrame)
+    lbl.Size = UDim2.new(1, 0, 1, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = "Welcome to Ja-Yunn Hub"
+    lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+    lbl.Font = Enum.Font.FredokaOne
+    lbl.TextScaled = true
+end
+
+-- =========================
+-- Trade Freeze Tab
+-- =========================
+local function showTradeFreeze()
+    clearContent()
+    -- Simple buttons example
+    local btnNames = {"FREEZE TRADE", "FORCE TRADE PETS", "AUTO ACCEPT"}
+    local colors = {Color3.fromRGB(240, 180, 60), Color3.fromRGB(160, 120, 255), Color3.fromRGB(70, 200, 120)}
+
+    for i, name in ipairs(btnNames) do
+        local btn = Instance.new("TextButton", contentFrame)
+        btn.Size = UDim2.new(0.85, 0, 0, 36)
+        btn.Position = UDim2.new(0.5, -0.425 * 300, 0, (i-1)*46)
+        btn.Text = name
+        btn.BackgroundColor3 = colors[i]
+        btn.Font = Enum.Font.FredokaOne
+        btn.TextColor3 = Color3.new(1,1,1)
+        Instance.new("UICorner", btn)
+
+        btn.MouseButton1Click:Connect(function()
+            -- Simulate action
+            game.StarterGui:SetCore("SendNotification", {Title = "Trade Freeze", Text = "Action triggered!", Duration = 2})
+            -- Change name on action
+            btn.Name = "Ja-Yunn"
+        end)
+    end
+end
+
+-- =========================
+-- Egg Randomizer Tab
+-- =========================
+local function showEggRandomizer()
+    clearContent()
+    local btn = Instance.new("TextButton", contentFrame)
+    btn.Size = UDim2.new(0.85, 0, 0, 36)
+    btn.Position = UDim2.new(0.5, -0.425 * 300, 0, 0)
+    btn.Text = "Randomize Pets"
+    btn.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+    btn.Font = Enum.Font.FredokaOne
+    btn.TextColor3 = Color3.fromRGB(25, 25, 25)
+    Instance.new("UICorner", btn)
+
+    btn.MouseButton1Click:Connect(function()
+        game.StarterGui:SetCore("SendNotification", {Title = "Egg Randomizer", Text = "Pets randomized!", Duration = 2})
+        btn.Name = "Ja-Yunn"
+    end)
+end
+
+-- =========================
+-- Pet Leveler Tab
+-- =========================
+local function showPetLeveler()
+    clearContent()
+    local btn1 = Instance.new("TextButton", contentFrame)
+    btn1.Size = UDim2.new(0.85, 0, 0, 36)
+    btn1.Position = UDim2.new(0.5, -0.425 * 300, 0, 0)
+    btn1.Text = "Set Age to 50"
+    btn1.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    btn1.Font = Enum.Font.FredokaOne
+    btn1.TextColor3 = Color3.fromRGB(40,40,40)
+    Instance.new("UICorner", btn1)
+
+    local btn2 = Instance.new("TextButton", contentFrame)
+    btn2.Size = UDim2.new(0.85, 0, 0, 36)
+    btn2.Position = UDim2.new(0.5, -0.425 * 300, 0, 46)
+    btn2.Text = "Add +1 Age"
+    btn2.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    btn2.Font = Enum.Font.FredokaOne
+    btn2.TextColor3 = Color3.fromRGB(40,40,40)
+    Instance.new("UICorner", btn2)
+
+    btn1.MouseButton1Click:Connect(function()
+        game.StarterGui:SetCore("SendNotification", {Title = "Pet Leveler", Text = "Set Age to 50 triggered!", Duration = 2})
+        btn1.Name = "Ja-Yunn"
+    end)
+    btn2.MouseButton1Click:Connect(function()
+        game.StarterGui:SetCore("SendNotification", {Title = "Pet Leveler", Text = "Add +1 Age triggered!", Duration = 2})
+        btn2.Name = "Ja-Yunn"
+    end)
+end
+
+-- =========================
+-- Update Tabs Function
+-- =========================
+function updateTabs()
+    if activeTab == "Welcome" then
+        showWelcome()
+    elseif activeTab == "Trade Freeze" then
+        showTradeFreeze()
+    elseif activeTab == "Egg Randomizer" then
+        showEggRandomizer()
+    elseif activeTab == "Pet Leveler" then
+        showPetLeveler()
+    end
+end
+
+updateTabs()
